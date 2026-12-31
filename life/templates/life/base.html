@@ -64,9 +64,23 @@
         </li>
       </ul>
 
-      <div class="sidebar-footer">
-        <strong>Liquid Glass OS</strong>
-        <p>Budgets, recurring bills, reminders &amp; savings analytics.</p>
+            <div class="sidebar-footer">
+        {% if request.user.is_authenticated %}
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <span class="brand-badge" style="width:32px; height:32px; border-radius:999px; color:#fff; font-weight:700; font-size:0.85rem; flex-shrink:0;">
+              {{ request.user.email|default:request.user.username|slice:":1"|upper }}
+            </span>
+            <div style="min-width:0;">
+              <strong style="display:block; color:var(--text-main); font-size:0.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                {{ request.user.email|default:request.user.username }}
+              </strong>
+              <span style="font-size:0.74rem;">Signed in</span>
+            </div>
+          </div>
+          <a href="/logout/" class="pill" style="display:inline-block; text-decoration:none;">Sign out</a>
+        {% else %}
+          <a href="/login/" class="pill" style="display:inline-block; text-decoration:none;">Sign in</a>
+        {% endif %}
       </div>
     </aside>
 
