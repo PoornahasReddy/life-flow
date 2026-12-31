@@ -493,3 +493,67 @@ body {
     font-size: 0.94rem;
   }
 }
+
+/* Moving Indian Rupee (₹) indicator on health bars */
+.health-track {
+  overflow: visible;
+  height: 18px;
+}
+
+.health-fill {
+  position: relative;
+  min-width: 24px;
+  overflow: visible;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.health-fill::before {
+  content: "₹  ₹  ₹  ₹  ₹  ₹";
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: rgba(255, 255, 255, 0.52);
+  white-space: nowrap;
+  animation: rupeeStream 3.6s linear infinite;
+  pointer-events: none;
+}
+
+.health-fill::after {
+  content: "₹";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #163252;
+  background: linear-gradient(145deg, #ffffff, #d7e4f3);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    3px 3px 8px rgba(53, 102, 155, 0.34),
+    -2px -2px 6px rgba(255, 255, 255, 0.95);
+  animation: rupeeGlide 2.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes rupeeStream {
+  from { transform: translateX(-14px); }
+  to   { transform: translateX(0px); }
+}
+
+@keyframes rupeeGlide {
+  from { transform: translateY(-50%) scale(0.95); }
+  to   { transform: translateY(-50%) scale(1.06); }
+}
