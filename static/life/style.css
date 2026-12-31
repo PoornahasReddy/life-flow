@@ -359,3 +359,17 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* Mobile phone layout */
+@media (max-width: 640px) {
+  .app-shell { gap: 14px; padding: 10px; }
+  .sidebar { padding: 14px 12px; gap: 12px; }
+  .nav-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .nav-link { justify-content: center; padding: 9px 6px; font-size: 0.8rem; }
+  .topbar { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+  .topbar h1 { font-size: 1.25rem; }
+  .glass-card, .money-rail { padding: 15px; }
+  form { flex-wrap: wrap; }
+  form input, form select, form button { max-width: 100%; font-size: 16px; }
+  .row-item { flex-wrap: wrap; }
+}
