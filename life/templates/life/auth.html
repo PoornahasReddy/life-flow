@@ -95,7 +95,7 @@
         <div class="auth-error">{{ error }}</div>
       {% endif %}
 
-      <form method="post" style="display:flex; flex-direction:column; gap:14px;">
+      <form method="post" action="{% if mode == 'signup' %}/signup/{% else %}/login/{% endif %}" style="display:flex; flex-direction:column; gap:14px;">
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
 

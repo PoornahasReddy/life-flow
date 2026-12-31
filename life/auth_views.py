@@ -23,16 +23,16 @@ def login_view(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
-        user = authenticate(request, username=email, password=password)
-        if user is None:
-            match = User.objects.filter(email__iexact=email).first()
-            if match:
-                user = authenticate(request, username=match.username, password=password)
+        match = User.objects.filter(email__iexact=email).first() or User.objects.filter(username__iexact=email).first()
+        user = authenticate(request, username=match.username, password=password) if match else None
         if user is not None:
             login(request, user)
             next_url = request.POST.get("next") or request.GET.get("next") or "/"
             return redirect(next_url if next_url.startswith("/") else "/")
-        error = "Incorrect email or password."
+        if not match:
+            error = "No account found with that email. Tap 'Create an account with email' below."
+        else:
+            error = "Wrong password. Please try again."
     return render(
         request,
         "life/auth.html",
@@ -51,8 +51,8 @@ def signup_view(request):
             error = "Enter a valid email address."
         elif len(password) < 6:
             error = "Password must be at least 6 characters."
-        elif User.objects.filter(username=email).exists() or User.objects.filter(email__iexact=email).exists():
-            error = "An account with that email already exists."
+        elif User.objects.filter(username__iexact=email).exists() or User.objects.filter(email__iexact=email).exists():
+            error = "An account with that email already exists. Sign in instead."
         else:
             user = User.objects.create_user(username=email, email=email, password=password)
             login(request, user)
