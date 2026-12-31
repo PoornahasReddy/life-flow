@@ -1,0 +1,53 @@
+{% extends "life/base.html" %}
+{% block title %}Reports · LifeFlow{% endblock %}
+{% block heading %}Savings &amp; Analytics{% endblock %}
+{% block subheading %}Income, spending, savings rate, and goal completion snapshot{% endblock %}
+
+{% block content %}
+<div class="card-grid">
+  <div class="glass-card">
+    <span class="subtitle">Total Income</span>
+    <div class="metric-value">₹{{ total_income }}</div>
+  </div>
+  <div class="glass-card">
+    <span class="subtitle">Total Spent</span>
+    <div class="metric-value">₹{{ total_spent }}</div>
+  </div>
+  <div class="glass-card">
+    <span class="subtitle">Total Saved</span>
+    <div class="metric-value">₹{{ total_savings }}</div>
+  </div>
+  <div class="glass-card">
+    <span class="subtitle">Savings Rate</span>
+    <div class="metric-value">{{ savings_rate }}%</div>
+  </div>
+  <div class="glass-card">
+    <span class="subtitle">Net Cashflow</span>
+    <div class="metric-value">₹{{ net_cashflow }}</div>
+  </div>
+  <div class="glass-card">
+    <span class="subtitle">Avg Goal Progress</span>
+    <div class="metric-value">{{ avg_goal_pct }}%</div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <h2 style="margin-bottom:14px;">Category Utilization</h2>
+  <div class="row-list">
+    {% for cat in budget_categories %}
+      <div class="row-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>{{ cat.name }}</strong>
+          <span>{{ cat.used_pct }}% used (₹{{ cat.spent }} / ₹{{ cat.limit }})</span>
+        </div>
+        <div class="health-track">
+          <div class="health-fill" style="width: {{ cat.used_pct }}%;"></div>
+          <div class="health-segments"></div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="row-item"><span class="subtitle">Add budget categories to populate analytics.</span></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

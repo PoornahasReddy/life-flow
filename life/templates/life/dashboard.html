@@ -1,0 +1,114 @@
+{% extends "life/base.html" %}
+{% block title %}Dashboard · LifeFlow{% endblock %}
+{% block heading %}LifeFlow Dashboard{% endblock %}
+{% block subheading %}Spacious overview with live money health on the right{% endblock %}
+
+{% block content %}
+<div class="dashboard-split">
+  <section style="display:flex; flex-direction:column; gap:18px;">
+    <div class="card-grid">
+      <div class="glass-card">
+        <span class="subtitle">Active Goals</span>
+        <div class="metric-value">{{ goals|length }}</div>
+      </div>
+      <div class="glass-card">
+        <span class="subtitle">Open Tasks</span>
+        <div class="metric-value">{{ tasks|length }}</div>
+      </div>
+      <div class="glass-card">
+        <span class="subtitle">Savings Rate</span>
+        <div class="metric-value">{{ savings_rate }}%</div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2>Priority Tasks</h2>
+        <a href="{% url 'tasks' %}" class="pill">View All</a>
+      </div>
+      <div class="row-list">
+        {% for task in tasks %}
+          <div class="row-item">
+            <div>
+              <strong>{{ task.title }}</strong>
+              <div class="subtitle">{{ task.due_date|default:"No due date" }}</div>
+            </div>
+            <span class="pill pill-purple">{{ task.priority }}</span>
+          </div>
+        {% empty %}
+          <div class="row-item"><span class="subtitle">All tasks cleared.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2>Reminders &amp; Schedule</h2>
+        <a href="{% url 'planner' %}" class="pill">Open Planner</a>
+      </div>
+      <div class="row-list">
+        {% for item in reminders %}
+          <div class="row-item">
+            <div>
+              <strong>{{ item.title }}</strong>
+              <div class="subtitle">{{ item.due_date|default:"Upcoming" }} {{ item.time_slot }}</div>
+            </div>
+            <span class="pill">{{ item.category }}</span>
+          </div>
+        {% empty %}
+          <div class="row-item"><span class="subtitle">No upcoming reminders.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <aside class="money-rail glass-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Money Health</h2>
+      <span class="pill">{{ budget_health_pct }}% Left</span>
+    </div>
+
+    <div>
+      <div class="health-track" role="progressbar" aria-valuenow="{{ budget_health_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="health-fill" style="width: {{ budget_health_pct }}%;"></div>
+        <div class="health-segments"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px;" class="subtitle">
+        <span>Spent: ₹{{ total_spent }}</span>
+        <span>Budget: ₹{{ monthly_budget }}</span>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size:0.95rem; margin-bottom:10px;">Budget Categories</h3>
+      <div class="row-list">
+        {% for cat in budget_categories %}
+          <div class="row-item">
+            <span>{{ cat.name }}</span>
+            <strong>₹{{ cat.spent }} / ₹{{ cat.limit }}</strong>
+          </div>
+        {% empty %}
+          <div class="row-item"><span class="subtitle">Add categories on Money.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size:0.95rem; margin-bottom:10px;">Recurring Expenses</h3>
+      <div class="row-list">
+        {% for bill in recurring_expenses %}
+          <div class="row-item">
+            <div>
+              <strong>{{ bill.name }}</strong>
+              <div class="subtitle">{{ bill.cycle }} · {{ bill.next_due|default:"Scheduled" }}</div>
+            </div>
+            <span class="pill">₹{{ bill.amount }}</span>
+          </div>
+        {% empty %}
+          <div class="row-item"><span class="subtitle">No recurring bills yet.</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

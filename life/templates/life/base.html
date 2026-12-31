@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LifeFlow{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'life/style.css' %}" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-purple"></span>
+    <span class="orb orb-blue"></span>
+    <span class="orb orb-cyan"></span>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar glass-panel">
+      <a href="{% url 'dashboard' %}" class="brand">
+        <span class="brand-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.2">
+            <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3z"/>
+          </svg>
+        </span>
+        <span>LifeFlow</span>
+      </a>
+
+      <ul class="nav-list">
+        <li>
+          <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'goals' %}" class="nav-link {% if request.resolver_match.url_name == 'goals' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            Goals
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'tasks' %}" class="nav-link {% if request.resolver_match.url_name == 'tasks' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Tasks
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'planner' %}" class="nav-link {% if request.resolver_match.url_name == 'planner' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Planner
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'money' %}" class="nav-link {% if request.resolver_match.url_name == 'money' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M16 14h2"/></svg>
+            Money
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Reports
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <strong>Liquid Glass OS</strong>
+        <p>Budgets, recurring bills, reminders &amp; savings analytics.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar glass-panel">
+        <div>
+          <h1>{% block heading %}Overview{% endblock %}</h1>
+          <p class="subtitle">{% block subheading %}Track your day, goals, and cash health{% endblock %}</p>
+        </div>
+        {% block header_actions %}
+          <a href="{% url 'tasks' %}" class="btn-glow">+ Quick Task</a>
+        {% endblock %}
+      </header>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

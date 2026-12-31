@@ -1,0 +1,39 @@
+{% extends "life/base.html" %}
+{% block title %}Goals · LifeFlow{% endblock %}
+{% block heading %}Goals{% endblock %}
+{% block subheading %}Track milestones with glowing progress health bars{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <form method="post" class="glass-form">
+    {% csrf_token %}
+    <input class="glass-input" type="text" name="title" placeholder="Goal title" required />
+    <input class="glass-input" type="text" name="category" placeholder="Category (Health, Savings...)" />
+    <input class="glass-input" type="number" step="0.01" name="current_value" placeholder="Current" value="0" />
+    <input class="glass-input" type="number" step="0.01" name="target_value" placeholder="Target" value="100" />
+    <input class="glass-input" type="date" name="due_date" />
+    <button type="submit" class="btn-glow">Add Goal</button>
+  </form>
+</div>
+
+<div class="card-grid">
+  {% for goal in goals %}
+    <div class="glass-card" style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>{{ goal.title }}</strong>
+        <span class="pill pill-purple">{{ goal.category }}</span>
+      </div>
+      <div class="health-track">
+        <div class="health-fill" style="width: {{ goal.progress_pct }}%;"></div>
+        <div class="health-segments"></div>
+      </div>
+      <div class="subtitle" style="display:flex; justify-content:space-between;">
+        <span>{{ goal.current_value }} / {{ goal.target_value }}</span>
+        <span>{{ goal.progress_pct }}%</span>
+      </div>
+    </div>
+  {% empty %}
+    <div class="glass-card"><span class="subtitle">No goals added yet.</span></div>
+  {% endfor %}
+</div>
+{% endblock %}

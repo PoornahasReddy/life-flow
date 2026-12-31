@@ -1,0 +1,56 @@
+{% extends "life/base.html" %}
+{% block title %}Tasks · LifeFlow{% endblock %}
+{% block heading %}Tasks{% endblock %}
+{% block subheading %}Capture priorities and check off daily progress{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <form method="post" class="glass-form">
+    {% csrf_token %}
+    <input class="glass-input" type="text" name="title" placeholder="New task..." required />
+    <select class="glass-input" name="priority">
+      <option value="High">High</option>
+      <option value="Medium" selected>Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <input class="glass-input" type="date" name="due_date" />
+    <button type="submit" class="btn-glow">Add Task</button>
+  </form>
+</div>
+
+<div class="two-col">
+  <div class="glass-card">
+    <h2 style="margin-bottom:12px;">Open Tasks</h2>
+    <div class="row-list">
+      {% for task in open_tasks %}
+        <div class="row-item">
+          <div>
+            <strong>{{ task.title }}</strong>
+            <div class="subtitle">{{ task.due_date|default:"Anytime" }}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="pill pill-purple">{{ task.priority }}</span>
+            <a href="{% url 'toggle_task' task.id %}" class="pill">Done</a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="row-item"><span class="subtitle">No open tasks.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h2 style="margin-bottom:12px;">Completed</h2>
+    <div class="row-list">
+      {% for task in done_tasks %}
+        <div class="row-item">
+          <span style="text-decoration:line-through; color:var(--text-muted);">{{ task.title }}</span>
+          <a href="{% url 'toggle_task' task.id %}" class="pill">Reopen</a>
+        </div>
+      {% empty %}
+        <div class="row-item"><span class="subtitle">Nothing completed yet.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

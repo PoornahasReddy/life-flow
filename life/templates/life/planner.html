@@ -1,0 +1,53 @@
+{% extends "life/base.html" %}
+{% block title %}Planner · LifeFlow{% endblock %}
+{% block heading %}Planner &amp; Reminders{% endblock %}
+{% block subheading %}Schedule blocks alongside upcoming recurring bill dates{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <form method="post" class="glass-form">
+    {% csrf_token %}
+    <input class="glass-input" type="text" name="title" placeholder="Reminder or time block" required />
+    <input class="glass-input" type="text" name="category" placeholder="Tag (Bill, Focus, Call)" />
+    <input class="glass-input" type="date" name="due_date" />
+    <input class="glass-input" type="text" name="time_slot" placeholder="e.g. 09:00 AM" />
+    <button type="submit" class="btn-glow">Save Reminder</button>
+  </form>
+</div>
+
+<div class="two-col">
+  <div class="glass-card">
+    <h2 style="margin-bottom:12px;">Reminders</h2>
+    <div class="row-list">
+      {% for r in reminders %}
+        <div class="row-item">
+          <div>
+            <strong>{{ r.title }}</strong>
+            <div class="subtitle">{{ r.due_date|default:"Flexible" }} {{ r.time_slot }}</div>
+          </div>
+          <span class="pill pill-purple">{{ r.category }}</span>
+        </div>
+      {% empty %}
+        <div class="row-item"><span class="subtitle">No reminders scheduled.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h2 style="margin-bottom:12px;">Recurring Expense Dates</h2>
+    <div class="row-list">
+      {% for bill in recurring_expenses %}
+        <div class="row-item">
+          <div>
+            <strong>{{ bill.name }}</strong>
+            <div class="subtitle">{{ bill.cycle }} · {{ bill.next_due|default:"TBD" }}</div>
+          </div>
+          <span class="pill">₹{{ bill.amount }}</span>
+        </div>
+      {% empty %}
+        <div class="row-item"><span class="subtitle">No recurring bills added.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
