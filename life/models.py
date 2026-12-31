@@ -1,7 +1,14 @@
+from django.conf import settings
 from django.db import models
 
 
 class Goal(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     title = models.CharField(max_length=140)
     category = models.CharField(max_length=60, default="Personal")
     current_value = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -19,6 +26,12 @@ class Goal(models.Model):
 
 
 class Task(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     PRIORITY_CHOICES = [
         ("High", "High"),
         ("Medium", "Medium"),
@@ -34,6 +47,12 @@ class Task(models.Model):
 
 
 class Reminder(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     title = models.CharField(max_length=160)
     category = models.CharField(max_length=60, default="Reminder")
     due_date = models.DateField(null=True, blank=True)
@@ -45,6 +64,12 @@ class Reminder(models.Model):
 
 
 class BudgetCategory(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     name = models.CharField(max_length=80)
     limit = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     spent = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -64,6 +89,12 @@ class BudgetCategory(models.Model):
 
 
 class RecurringExpense(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     CYCLE_CHOICES = [
         ("Weekly", "Weekly"),
         ("Monthly", "Monthly"),
@@ -83,6 +114,12 @@ class RecurringExpense(models.Model):
 
 
 class Transaction(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
     KIND_CHOICES = [
         ("Income", "Income"),
         ("Expense", "Expense"),

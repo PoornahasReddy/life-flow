@@ -12,8 +12,8 @@ def _to_decimal(raw, default="0"):
 
 
 def _money_summary():
-    categories = list(BudgetCategory.objects.all().order_by("name"))
-    recurring = list(RecurringExpense.objects.all().order_by("next_due", "name"))
+    categories = list(BudgetCategory.objects.filter(owner=request.user).order_by("name"))
+    recurring = list(RecurringExpense.objects.filter(owner=request.user).order_by("next_due", "name"))
     monthly_budget = sum((c.limit for c in categories), Decimal("0"))
     total_spent = sum((c.spent for c in categories), Decimal("0"))
     if monthly_budget > 0:
@@ -40,7 +40,7 @@ def _money_summary():
 
 def dashboard(request):
     context = {
-        "goals": Goal.objects.all().order_by("due_date")[:6],
+        "goals": Goal.objects.filter(owner=request.user).order_by("due_date")[:6],
         "tasks": Task.objects.filter(completed=False).order_by("due_date")[:8],
         "reminders": Reminder.objects.filter(done=False).order_by("due_date")[:6],
         **_money_summary(),
@@ -52,7 +52,7 @@ def goals_view(request):
     if request.method == "POST":
         title = request.POST.get("title", "").strip()
         if title:
-            Goal.objects.create(
+            Goal.objects.create(owner=request.user, 
                 title=title,
                 category=request.POST.get("category", "Personal").strip() or "Personal",
                 current_value=_to_decimal(request.POST.get("current_value", "0")),
@@ -60,14 +60,14 @@ def goals_view(request):
                 due_date=request.POST.get("due_date") or None,
             )
         return redirect("goals")
-    return render(request, "life/goals.html", {"goals": Goal.objects.all().order_by("due_date", "id")})
+    return render(request, "life/goals.html", {"goals": Goal.objects.filter(owner=request.user).order_by("due_date", "id")})
 
 
 def tasks_view(request):
     if request.method == "POST":
         title = request.POST.get("title", "").strip()
         if title:
-            Task.objects.create(
+            Task.objects.create(owner=request.user, 
                 title=title,
                 priority=request.POST.get("priority", "Medium"),
                 due_date=request.POST.get("due_date") or None,
@@ -94,7 +94,7 @@ def planner_view(request):
     if request.method == "POST":
         title = request.POST.get("title", "").strip()
         if title:
-            Reminder.objects.create(
+            Reminder.objects.create(owner=request.user, 
                 title=title,
                 category=request.POST.get("category", "Reminder").strip() or "Reminder",
                 due_date=request.POST.get("due_date") or None,
@@ -105,8 +105,8 @@ def planner_view(request):
         request,
         "life/planner.html",
         {
-            "reminders": Reminder.objects.all().order_by("done", "due_date", "id"),
-            "recurring_expenses": RecurringExpense.objects.all().order_by("next_due"),
+            "reminders": Reminder.objects.filter(owner=request.user).order_by("done", "due_date", "id"),
+            "recurring_expenses": RecurringExpense.objects.filter(owner=request.user).order_by("next_due"),
         },
     )
 
@@ -117,7 +117,7 @@ def money_view(request):
         if action == "category":
             name = request.POST.get("name", "").strip()
             if name:
-                BudgetCategory.objects.create(
+                BudgetCategory.objects.create(owner=request.user, 
                     name=name,
                     limit=_to_decimal(request.POST.get("limit", "0")),
                     spent=_to_decimal(request.POST.get("spent", "0")),
@@ -126,7 +126,7 @@ def money_view(request):
             name = request.POST.get("name", "").strip()
             if name:
                 cat_id = request.POST.get("category") or None
-                RecurringExpense.objects.create(
+                RecurringExpense.objects.create(owner=request.user, 
                     name=name,
                     amount=_to_decimal(request.POST.get("amount", "0")),
                     cycle=request.POST.get("cycle", "Monthly"),
@@ -139,7 +139,7 @@ def money_view(request):
             kind = request.POST.get("kind", "Expense")
             cat_id = request.POST.get("category") or None
             if title and amount > 0:
-                tx = Transaction.objects.create(
+                tx = Transaction.objects.create(owner=request.user, 
                     title=title,
                     kind=kind,
                     amount=amount,
@@ -159,7 +159,7 @@ def money_view(request):
 
 def reports_view(request):
     summary = _money_summary()
-    goals = list(Goal.objects.all())
+    goals = list(Goal.objects.filter(owner=request.user))
     avg_goal_pct = int(sum(g.progress_pct for g in goals) / len(goals)) if goals else 0
     net_cashflow = summary["total_income"] - summary["total_spent"]
     context = {
