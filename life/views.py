@@ -11,9 +11,9 @@ def _to_decimal(raw, default="0"):
         return Decimal(default)
 
 
-def _money_summary():
-    categories = list(BudgetCategory.objects.filter(owner_id=(request.user.id if getattr(request.user, 'is_authenticated', False) else -1)).order_by("name"))
-    recurring = list(RecurringExpense.objects.filter(owner_id=(request.user.id if getattr(request.user, 'is_authenticated', False) else -1)).order_by("next_due", "name"))
+def _money_summary(user=None):
+    categories = list(BudgetCategory.objects.filter(owner_id=(user.id if user is not None and getattr(user, 'is_authenticated', False) else -1)).order_by("name"))
+    recurring = list(RecurringExpense.objects.filter(owner_id=(user.id if user is not None and getattr(user, 'is_authenticated', False) else -1)).order_by("next_due", "name"))
     monthly_budget = sum((c.limit for c in categories), Decimal("0"))
     total_spent = sum((c.spent for c in categories), Decimal("0"))
     if monthly_budget > 0:
@@ -46,7 +46,7 @@ def dashboard(request):
         "goals": Goal.objects.filter(owner_id=(request.user.id if getattr(request.user, 'is_authenticated', False) else -1)).order_by("due_date")[:6],
         "tasks": Task.objects.filter(completed=False).order_by("due_date")[:8],
         "reminders": Reminder.objects.filter(done=False).order_by("due_date")[:6],
-        **_money_summary(),
+        **_money_summary(request.user),
     }
     return render(request, "life/dashboard.html", context)
 
@@ -169,7 +169,7 @@ def money_view(request):
         return redirect("money")
 
     context = {
-        **_money_summary(),
+        **_money_summary(request.user),
         "transactions": Transaction.objects.select_related("category").order_by("-date", "-id")[:25],
     }
     return render(request, "life/money.html", context)
@@ -179,7 +179,7 @@ def reports_view(request):
     if not getattr(request, 'user', None) or not request.user.is_authenticated:
         from django.shortcuts import redirect as _r
         return _r('/login/?next=' + request.path)
-    summary = _money_summary()
+    summary = _money_summary(request.user)
     goals = list(Goal.objects.filter(owner_id=(request.user.id if getattr(request.user, 'is_authenticated', False) else -1)))
     avg_goal_pct = int(sum(g.progress_pct for g in goals) / len(goals)) if goals else 0
     net_cashflow = summary["total_income"] - summary["total_spent"]
