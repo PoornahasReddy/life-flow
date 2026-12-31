@@ -6,6 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}LifeFlow{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'life/style.css' %}" />
+  <link rel="manifest" href="{% static 'life/manifest.json' %}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'life/icons/apple-touch-icon.png' %}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'life/icons/icon-192.png' %}" />
+  <meta name="theme-color" content="#35669b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LifeFlow" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">

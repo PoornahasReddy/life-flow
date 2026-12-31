@@ -12,7 +12,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -1;
+      z-index: 0;
       pointer-events: none;
     }
     .auth-wrap {
@@ -21,7 +21,7 @@
       place-items: center;
       padding: 20px;
       position: relative;
-      z-index: 1;
+      z-index: 10;
     }
     .auth-box {
       width: 100%;
@@ -53,24 +53,29 @@
       border: 1px solid rgba(255, 255, 255, 0.78);
       background: linear-gradient(145deg, rgba(217, 228, 242, 0.62), rgba(244, 248, 253, 0.72));
       color: var(--text-main);
-      font-size: 0.94rem;
+      font-size: 16px;
       outline: none;
       box-shadow:
         inset 4px 4px 8px rgba(106, 126, 154, 0.24),
         inset -3px -3px 7px rgba(255, 255, 255, 0.94);
     }
-    .auth-input:focus {
-      border-color: var(--accent-blue);
-    }
     .auth-error {
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(225, 29, 72, 0.1);
+      background: rgba(225, 29, 72, 0.12);
       color: #9f1239;
-      border: 1px solid rgba(225, 29, 72, 0.25);
+      border: 1px solid rgba(225, 29, 72, 0.28);
       font-size: 0.86rem;
     }
   </style>
+  <link rel="manifest" href="{% static 'life/manifest.json' %}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'life/icons/apple-touch-icon.png' %}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'life/icons/icon-192.png' %}" />
+  <meta name="theme-color" content="#35669b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LifeFlow" />
 </head>
 <body>
   <canvas id="flowCanvas" class="flow-bg-canvas" aria-hidden="true"></canvas>
@@ -95,13 +100,10 @@
         <div class="auth-error">{{ error }}</div>
       {% endif %}
 
-      <form method="post" action="{% if mode == 'signup' %}/signup/{% else %}/login/{% endif %}" style="display:flex; flex-direction:column; gap:14px;">
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
-
+      <form method="post" novalidate action="{% if mode == 'signup' %}/signup/{% else %}/login/{% endif %}" style="display:flex; flex-direction:column; gap:14px;">
         <div class="auth-field">
           <label for="email" class="subtitle">Email</label>
-          <input id="email" name="email" type="email" value="{{ email }}" required autocomplete="email" placeholder="you@example.com" class="auth-input" />
+          <input id="email" name="email" type="text" inputmode="email" value="{{ email }}" required autocomplete="email" placeholder="you@example.com" class="auth-input" />
         </div>
 
         <div class="auth-field">
@@ -109,7 +111,7 @@
           <input id="password" name="password" type="password" required autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}" placeholder="At least 6 characters" class="auth-input" />
         </div>
 
-        <button type="submit" class="btn-glow" style="justify-content:center; width:100%; margin-top:4px;">
+        <button type="submit"  class="btn-glow" style="justify-content:center; width:100%; margin-top:4px;">
           {% if mode == 'signup' %}Create Account{% else %}Sign In{% endif %}
         </button>
       </form>
@@ -147,14 +149,6 @@
       { y: 0.76, amp: 40, freq: 0.0020, speed: -0.005, color: "rgba(148, 176, 209, 0.26)", width: 85 }
     ];
 
-    const nodes = Array.from({ length: 24 }, (_, i) => ({
-      x: (i / 24) * 1.2,
-      y: 0.15 + ((i * 37) % 70) / 100,
-      r: 2 + (i % 4) * 1.2,
-      vx: 0.00025 + (i % 5) * 0.00008,
-      phase: i * 0.7
-    }));
-
     function draw() {
       const bg = ctx.createLinearGradient(0, 0, w, h);
       bg.addColorStop(0, "#f8fafc");
@@ -177,18 +171,6 @@
         ctx.lineCap = "round";
         ctx.stroke();
       }
-
-      for (const n of nodes) {
-        n.x += n.vx;
-        if (n.x > 1.08) n.x = -0.08;
-        const px = n.x * w;
-        const py = n.y * h + Math.sin(t * 0.9 + n.phase) * 22;
-        ctx.beginPath();
-        ctx.arc(px, py, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(59, 110, 165, 0.22)";
-        ctx.fill();
-      }
-
       t += 0.016;
       requestAnimationFrame(draw);
     }
