@@ -14,9 +14,20 @@
     <span class="orb orb-cyan"></span>
   </div>
 
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="mobile-brand-bar glass-panel">
+    <button type="button" class="brand brand-trigger" id="mobileBrandBtn" aria-label="Open LifeFlow menu">
+      <span class="brand-badge">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.2">
+          <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3z"/>
+        </svg>
+      </span>
+      <span>LifeFlow</span>
+    </button>
+  </div>
   <div class="app-shell">
     <aside class="sidebar glass-panel">
-      <a href="{% url 'dashboard' %}" class="brand">
+      <a href="{% url 'dashboard' %}" class="brand" id="brandDrawerToggle">
         <span class="brand-badge">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.2">
             <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3z"/>
@@ -64,24 +75,7 @@
         </li>
       </ul>
 
-            <div class="sidebar-footer">
-        {% if request.user.is_authenticated %}
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-            <span class="brand-badge" style="width:32px; height:32px; border-radius:999px; color:#fff; font-weight:700; font-size:0.85rem; flex-shrink:0;">
-              {{ request.user.email|default:request.user.username|slice:":1"|upper }}
-            </span>
-            <div style="min-width:0;">
-              <strong style="display:block; color:var(--text-main); font-size:0.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                {{ request.user.email|default:request.user.username }}
-              </strong>
-              <span style="font-size:0.74rem;">Signed in</span>
-            </div>
-          </div>
-          <a href="/logout/" class="pill" style="display:inline-block; text-decoration:none;">Sign out</a>
-        {% else %}
-          <a href="/login/" class="pill" style="display:inline-block; text-decoration:none;">Sign in</a>
-        {% endif %}
-      </div>
+            
     </aside>
 
     <main class="main-content">
@@ -98,5 +92,55 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+
+  {% if request.user.is_authenticated %}
+  <div class="profile-fab-wrap">
+    <div class="profile-popover glass-panel" id="profilePopover">
+      <strong style="display:block; color:var(--text-main); font-size:0.84rem; word-break:break-all;">
+        {{ request.user.email|default:request.user.username }}
+      </strong>
+      <span class="subtitle" style="display:block; font-size:0.75rem; margin:2px 0 10px;">Signed in</span>
+      <a href="/logout/" class="pill" style="display:inline-block; text-decoration:none;">Sign out</a>
+    </div>
+    <button type="button" class="profile-fab" id="profileFab" aria-label="Profile menu">
+      {{ request.user.email|default:request.user.username|slice:":1"|upper }}
+    </button>
+  </div>
+  {% endif %}
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById("mobileBrandBtn");
+      const brandToggle = document.getElementById("brandDrawerToggle");
+      const backdrop = document.getElementById("drawerBackdrop");
+      const fab = document.getElementById("profileFab");
+      const popover = document.getElementById("profilePopover");
+
+      function toggleDrawer(e) {
+        if (window.innerWidth <= 820) {
+          if (e) e.preventDefault();
+          document.body.classList.toggle("drawer-open");
+        }
+      }
+      function closeDrawer() {
+        document.body.classList.remove("drawer-open");
+      }
+
+      if (mobileBtn) mobileBtn.addEventListener("click", toggleDrawer);
+      if (brandToggle) brandToggle.addEventListener("click", toggleDrawer);
+      if (backdrop) backdrop.addEventListener("click", closeDrawer);
+
+      if (fab && popover) {
+        fab.addEventListener("click", function (e) {
+          e.stopPropagation();
+          popover.classList.toggle("open");
+        });
+        document.addEventListener("click", function () {
+          popover.classList.remove("open");
+        });
+      }
+    })();
+  </script>
+
 </body>
 </html>
